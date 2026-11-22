@@ -11,7 +11,7 @@
    security-reviewed:network  This is the only script allowed to call fetch(); tools/check-site.ps1 accepts only fetch(event.request). */
 'use strict';
 
-var VERSION = 'f9dda0051f5b';
+var VERSION = 'b1e41f299c2b';
 var CACHE = 'bm-site-' + VERSION;
 var FILES = [
   "aqeeda/index.html",
@@ -52,6 +52,7 @@ var FILES = [
   "assets/search-index.js",
   "assets/search.js",
   "assets/site.css",
+  "assets/table-examples.js",
   "fiqh/alqawaid-alfiqhiyya/index.html",
   "fiqh/alqawaid-alfiqhiyya/lecture1.html",
   "fiqh/alqawaid-alfiqhiyya/lecture2.html",

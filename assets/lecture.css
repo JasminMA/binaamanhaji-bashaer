@@ -214,3 +214,18 @@ svg text{font-family:var(--body)}
 .pg-done-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .pg-hint{color:var(--muted);font-size:.85rem}
 @media print{.pg-row{display:none}}
+
+/* click-to-see-example tables: assets/table-examples.js (without it every example stays visible) */
+.xc{cursor:pointer}
+.xc:hover rect,.xc:focus-visible rect{stroke-width:2.5;stroke:var(--accent)!important}
+.xc.sel rect{stroke-width:3;stroke:var(--ink)!important}
+.xpanel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0;display:flex;flex-direction:column;gap:10px}
+.xpanel .ex{border-inline-start:4px solid var(--accent);padding:2px 12px}
+.xpanel .ex p{margin:2px 0}
+.xpanel .exs{font-family:var(--display);font-size:1.15rem}
+.xpanel .ex .cal-t{color:var(--accent)}
+.xpanel .xhint{display:none;margin:0;color:var(--muted)}
+.xpanel.js-ex .xhint{display:block}
+.xpanel.js-ex.has-ex .xhint{display:none}
+.xpanel.js-ex .ex{display:none}
+.xpanel.js-ex .ex.on{display:block}
