@@ -96,11 +96,18 @@
   }
 
   // ---- where are we? -----------------------------------------------------------
+  // The host may serve pages without the .html ending (".../lecture1" instead of ".../lecture1.html"), and a course
+  // folder with or without a trailing slash, so accept every form.
   var parts = window.location.pathname.split('/');
-  var file = parts[parts.length - 1] || 'index.html';
-  var course = parts.length >= 2 ? parts[parts.length - 2] : '';
+  var file = parts[parts.length - 1];
+  var lessonMatch = /^lecture(\d+)(?:\.html)?$/.exec(file);
+  var course;
+  if (lessonMatch || file === 'index.html' || file === '') {
+    course = parts.length >= 2 ? parts[parts.length - 2] : '';
+  } else {
+    course = file.replace(/\.html$/, '');   // a course folder opened without its trailing slash
+  }
   if (!COURSE_RE.test(course)) { return; }
-  var lessonMatch = /^lecture(\d+)\.html$/.exec(file);
 
   var refreshers = [];
 

@@ -12,7 +12,7 @@
    security-reviewed:network  This is the only script allowed to call fetch(); tools/check-site.ps1 accepts only fetch(event.request). */
 'use strict';
 
-var VERSION = '8c618e569e57';
+var VERSION = '8ae39f53b704';
 // The suffix changes only when this file's logic changes (the VERSION hash covers the site files, not this code),
 // so browsers holding a cache saved by an older worker start from a fresh one.
 var CACHE = 'bm-site-' + VERSION + '-r2';
