@@ -70,7 +70,7 @@ come from `baseUrl` in `src/site.json`.
 3. Choose **GitHub** and click **Connect GitHub**. GitHub opens and asks you to install the
    **Cloudflare Workers and Pages** app.
 4. On the GitHub install screen, choose **Only select repositories** and pick only
-   `binaamanhaji-bashaer`. Click **Install & Authorize**.
+   `mudarasat`. Click **Install & Authorize**.
 5. Back in Cloudflare, select the repository and click **Begin setup**.
 
 > The app keeps working after the repository is made private (step 5), because you gave it
