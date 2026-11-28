@@ -66,6 +66,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/check-site.ps1
 GitHub runs it on every push to `main` and on every pull request (`.github/workflows/checks.yml`); a red cross on
 the commit means a problem to fix. It only reads the repository, it never edits pages or changes how the site is published.
 
+## Running the scripts on Linux / macOS (no PowerShell)
+
+Every PowerShell script has a Python 3 twin (standard library only, except `make_social_images.py`, which needs Pillow and a Chromium browser).
+They produce byte-identical output to the `.ps1` versions, so use either; keep the two in sync when a rule changes.
+
+```
+python3 build.py              # same as build.ps1  (add --check to only verify)
+python3 tools/check_site.py   # same as tools/check-site.ps1
+python3 tools/list_quizzes.py [--path <folder or page>] [--summary]   # same as tools/list-quizzes.ps1
+python3 tools/make_social_images.py [--out-dir DIR]                   # same as tools/make-social-images.ps1
+```
+
 ## Quiz scores
 
 Every multiple-choice quiz (`<form class="quiz">` with `.mcq` questions) gets a score bar from `assets/quiz.js`:

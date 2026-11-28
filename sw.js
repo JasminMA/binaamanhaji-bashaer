@@ -11,7 +11,7 @@
    security-reviewed:network  This is the only script allowed to call fetch(); tools/check-site.ps1 accepts only fetch(event.request). */
 'use strict';
 
-var VERSION = '350f8faa186c';
+var VERSION = '8eb385f02b65';
 var CACHE = 'bm-site-' + VERSION;
 var FILES = [
   "aqeeda/index.html",
@@ -116,6 +116,10 @@ var FILES = [
   "hadith-sciences/thabit-hujjiyat-alsunna/lecture5.html",
   "hadith-sciences/thabit-hujjiyat-alsunna/lecture6.html",
   "index.html",
+  "islamic-culture/albinaa-alfikri-litalib-alilm/index.html",
+  "islamic-culture/albinaa-alfikri-litalib-alilm/lecture1.html",
+  "islamic-culture/albinaa-alfikri-litalib-alilm/lecture2.html",
+  "islamic-culture/albinaa-alfikri-litalib-alilm/lecture3.html",
   "islamic-culture/bawsalat-almuslih/index.html",
   "islamic-culture/bawsalat-almuslih/lecture1.html",
   "islamic-culture/bawsalat-almuslih/lecture2.html",
