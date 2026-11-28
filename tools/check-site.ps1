@@ -128,6 +128,7 @@ if (Test-Path -LiteralPath $buildScript) {
 $balanceTags = 'div', 'section', 'nav', 'header', 'footer', 'main', 'svg', 'g', 'defs', 'marker', 'pattern',
                'text', 'tspan', 'details', 'summary', 'ul', 'ol', 'table', 'thead', 'tbody', 'form', 'label',
                'button', 'a', 'span', 'b', 'strong', 'em', 'h1', 'h2', 'h3', 'h4'
+$embedHosts = @('www.youtube-nocookie.com')   # the only third-party host: sandboxed YouTube video <iframe> (privacy-enhanced mode)
 $fontHosts = @()                        # nothing may load from outside the site: fonts are self-hosted in assets/fonts/
 $trackers = 'google-analytics|googletagmanager|gtag\(|doubleclick|facebook\.net|connect\.facebook|hotjar|clarity\.ms|mixpanel|segment\.(io|com)|plausible\.io|matomo|fullstory|sentry\.io|statcounter|yandex\.ru/metrika'
 $sinks = 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\s*\(|new\s+Function|\bsrcdoc\b|javascript:|setTimeout\s*\(\s*[''"`]|setInterval\s*\(\s*[''"`]'
@@ -361,6 +362,7 @@ foreach ($pf in $pages) {
             if ($href -match '^//') { Fail $rel $line "protocol-relative URL ($href)"; continue }
             if ($href -match '^https://') {
                 $h = ([uri]$href).Host.ToLower()
+                if ($tagName -eq 'iframe' -and $embedHosts -contains $h) { continue }
                 if ($tagName -ne 'a' -and $fontHosts -notcontains $h) { Fail $rel $line "external resource from $h (everything is self-hosted, fonts included; an <a> link is fine)" }
                 continue
             }
