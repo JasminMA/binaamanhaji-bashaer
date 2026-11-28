@@ -1,0 +1,16 @@
+# Files and folders NOT uploaded to Cloudflare (gitignore syntax).
+# refs/ holds source PDFs and transcripts; they must never be served.
+refs/
+.git
+.github
+.claude
+.vscode
+node_modules
+src/
+tools/
+wrangler.jsonc
+.assetsignore
+*.ps1
+*.md
+_config.yml
+.gitattributes
