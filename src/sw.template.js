@@ -12,8 +12,21 @@
 'use strict';
 
 var VERSION = '{{version}}';
-var CACHE = 'bm-site-' + VERSION;
+// The suffix changes only when this file's logic changes (the VERSION hash covers the site files, not this code),
+// so browsers holding a cache saved by an older worker start from a fresh one.
+var CACHE = 'bm-site-' + VERSION + '-r2';
 var FILES = {{files}};
+
+// A response that came through a redirect cannot be handed to the page for a navigation: the browser blocks it
+// (the next page then fails with ERR_FAILED). Static hosts such as Cloudflare redirect /folder/index.html to
+// /folder/, so a response that was cached after a redirect is rebuilt as a plain one every time it is served.
+function clean(response) {
+  if (!response.redirected) { return Promise.resolve(response); }
+  var headers = new Headers(response.headers);
+  return response.blob().then(function (body) {
+    return new Response(body, { status: response.status, statusText: response.statusText, headers: headers });
+  });
+}
 
 self.addEventListener('install', function (event) {
   var requests = FILES.map(function (path) {
@@ -60,7 +73,7 @@ self.addEventListener('fetch', function (event) {
     caches.open(CACHE)
       .then(function (cache) { return cache.match(cacheKey(url)); })
       .then(function (cached) {
-        if (cached) { return cached; }
+        if (cached) { return clean(cached); }
         return fetch(event.request).catch(function () {
           if (request.mode === 'navigate') {
             return new Response(OFFLINE_PAGE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
