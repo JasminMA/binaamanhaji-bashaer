@@ -5,7 +5,8 @@
 
    - install:  downloads every file in FILES (fresh from the network, not from the HTTP cache) into one cache named after VERSION.
    - activate: deletes caches of older versions.
-   - fetch:    same-site GET requests are answered from the cache first, then the network; other requests are left alone.
+   - fetch:    pages go to the network first (cache only if it fails or takes over NAV_TIMEOUT, so a bad cache cannot lock anyone out);
+               other same-site GET requests are answered from the cache first, then the network; other requests are left alone.
    VERSION is a hash of all the cached files, so it changes (and browsers fetch the new files) exactly when the site content changes.
 
    security-reviewed:network  This is the only script allowed to call fetch(); tools/check-site.ps1 accepts only fetch(event.request). */
@@ -249,23 +250,43 @@ var OFFLINE_PAGE = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-
   '<h1>غير متاح بدون إنترنت</h1><p>هذه الصفحة أو هذا الملف لم يُحفَظ على الجهاز، ويحتاج إلى اتصال بالإنترنت.</p>' +
   '<p><a href="./">العودة إلى الصفحة الرئيسية</a></p></body></html>';
 
+// Pages (navigations) go to the network first and fall back to the cache only when the network fails or takes longer
+// than NAV_TIMEOUT: a bad or stale cache can then never lock anyone out of the site, and offline use still works.
+// Everything else (styles, scripts, fonts, images) is answered from the cache first, then the network.
+var NAV_TIMEOUT = 4000;
+
+function fromCache(url) {
+  return caches.open(CACHE)
+    .then(function (cache) { return cache.match(cacheKey(url)); })
+    .then(function (cached) { return cached ? clean(cached) : null; });
+}
+
+function offlinePage() {
+  return new Response(OFFLINE_PAGE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method !== 'GET') { return; }
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) { return; }
 
-  event.respondWith(
-    caches.open(CACHE)
-      .then(function (cache) { return cache.match(cacheKey(url)); })
-      .then(function (cached) {
-        if (cached) { return clean(cached); }
-        return fetch(event.request).catch(function () {
-          if (request.mode === 'navigate') {
-            return new Response(OFFLINE_PAGE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-          }
-          return Response.error();
-        });
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      Promise.race([
+        fetch(event.request),
+        new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('timeout')); }, NAV_TIMEOUT); })
+      ]).catch(function () {
+        return fromCache(url).then(function (cached) { return cached || offlinePage(); });
       })
+    );
+    return;
+  }
+
+  event.respondWith(
+    fromCache(url).then(function (cached) {
+      if (cached) { return cached; }
+      return fetch(event.request).catch(function () { return Response.error(); });
+    })
   );
 });

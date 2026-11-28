@@ -1,0 +1,7 @@
+# Cloudflare static-asset headers. The service worker and the manifest are always revalidated,
+# so a fixed worker reaches every browser at once instead of after a cached copy expires.
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
