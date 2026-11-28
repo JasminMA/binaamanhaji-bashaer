@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>البناء الفكري لطالب العلم · مُدارسات</title>
+<meta name="description" content="البناء الفكري لطالب العلم للدكتور فهد بن صالح العجلان: ملخص المحاضرة في ثلاث محاضرات، بالخرائط الذهنية والرسوم وأسئلة المراجعة">
+<meta name="theme-color" content="#F3F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12171E" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مُدارسات">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="البناء الفكري لطالب العلم · مُدارسات">
+<meta property="og:description" content="البناء الفكري لطالب العلم للدكتور فهد بن صالح العجلان: ملخص المحاضرة في ثلاث محاضرات، بالخرائط الذهنية والرسوم وأسئلة المراجعة">
+<meta property="og:url" content="https://mudarasat.ilm-hub.workers.dev/islamic-culture/albinaa-alfikri-litalib-alilm/">
+<meta property="og:image" content="https://mudarasat.ilm-hub.workers.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="مُدارسات">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/offline.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
+<script src="../../assets/quiz.js" defer></script>
+<style>
+main .in{gap:48px}
+main .in>*,section>*{min-width:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.note{background:var(--gold-soft);border-inline-start:4px solid var(--gold);padding:12px 16px;border-radius:8px}
+.sum{background:var(--accent-soft);border-inline-start:4px solid var(--accent);padding:12px 16px;border-radius:8px}
+.cal-t{font-family:var(--display);font-size:1.05rem;display:block;margin-bottom:4px}
+.note .cal-t{color:var(--gold)} .sum .cal-t{color:var(--accent)}
+.hint{color:var(--muted);font-size:.88rem;text-align:center}
+svg{direction:ltr} svg text{font-family:var(--body)}
+.card .era.f1{background:var(--gold-soft);color:var(--gold)}
+.card .era.f2{background:var(--accent-soft);color:var(--accent)}
+.card .era.f3{background:var(--red-soft);color:var(--red)}
+table.tbl{border-collapse:collapse;width:100%;font-size:.92rem;min-width:620px}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:start;vertical-align:top}
+table.tbl th{font-weight:600;color:var(--muted);font-size:.85rem;background:var(--bg)}
+table.tbl td:first-child{font-weight:600;white-space:nowrap}
+table.tbl a{color:var(--accent);font-weight:600}
+/* ===== أسئلة الاختيار من متعدد (بلا JavaScript) ===== */
+.quiz{display:flex;flex-direction:column;gap:10px}
+.mcq{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+.mcq .q{font-weight:600;margin:0 0 2px}
+.mcq .q::before{content:"؟ ";color:var(--accent);font-family:var(--display)}
+.mcq .opt{display:flex;gap:9px;align-items:flex-start;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--bg);color:var(--muted);line-height:1.7}
+.mcq .opt:hover{border-color:var(--accent)}
+.mcq .opt input{margin:.5em 0 0;accent-color:var(--accent);flex:0 0 auto}
+.mcq .opt .t{flex:1 1 auto}
+.mcq .opt input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mcq:has(input:checked) .opt{cursor:default}
+.mcq:has(input:checked) .ok{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:500}
+.mcq:has(input:checked) .ok .t::after{content:" ✓ الإجابة الصحيحة";color:var(--accent);font-weight:700;font-size:.85rem;white-space:nowrap}
+.mcq .opt:not(.ok):has(input:checked){background:var(--red-soft);border-color:var(--red);color:var(--ink)}
+.mcq .opt:not(.ok):has(input:checked) .t::after{content:" ✗";color:var(--red);font-weight:700}
+.mcq .exp{display:none;margin:4px 0 0;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted);font-size:.95rem}
+.mcq:has(input:checked) .exp{display:block}
+.mcq .exp::before{content:"الشرح: ";font-family:var(--display);color:var(--gold);font-weight:700}
+.quiz .rst{align-self:flex-start;font-family:var(--body);font-size:.9rem;color:var(--accent);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
+.quiz .rst:hover{border-color:var(--accent)}
+@media print{.mcq .exp{display:block}.quiz .rst{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<nav class="tabs" aria-label="التنقل"><div class="in"><a class="tab" href="../../index.html">مُدارسات</a><span class="sep">‹</span><a class="tab" href="../index.html">الثقافة الإسلامية</a><span class="sep">‹</span><a class="tab cur" href="index.html" aria-current="page">البناء الفكري لطالب العلم</a><a class="tab review" href="../../review/index.html">مراجعة ▣</a><a class="tab search" href="../../search/index.html">بحث ⌕</a></div></nav>
+
+<header class="hero"><svg class="pattern" aria-hidden="true" width="100%" height="100%"><defs><pattern id="p" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M28 4 L52 28 L28 52 L4 28 Z" fill="none" stroke="#F2EFE6" stroke-width="1.2"/><circle cx="28" cy="28" r="6" fill="none" stroke="#F2EFE6" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
+<div class="in">
+  <span class="badge">الثقافة الإسلامية</span>
+  <h1>البناء الفكري لطالب العلم</h1>
+  <p class="sub">محاضرة للدكتور فهد بن صالح العجلان في تأسيس طالب العلم فكريًا، ملخَّصةً في ثلاث محاضرات</p>
+  <div class="meta">
+    <span class="chip">المحاضِر <b>د. فهد بن صالح العجلان</b></span>
+    <span class="chip"><b>٣</b> محاضرات</span>
+    <span class="chip"><b>٣</b> فيديوهات</span>
+  </div>
+</div></header>
+
+<main id="main" tabindex="-1"><div class="in">
+
+<section id="sec-1">
+  <div class="sec-head"><h2>عن المادة</h2></div>
+  <div class="prose">
+    <p><b>«البناء الفكري لطالب العلم»</b> محاضرةٌ للدكتور فهد بن صالح العجلان (من برنامج «عطاء: البناء المنهجي»)، تبيّن ما المقصود بالفكر والبناء الفكري، وآثار ضعف البناء الفكري عند طالب العلم، ثم أركانه (الأدوات والمعارف والملَكة) ومستويات العناية الفكرية، وكيف يبني طالب العلم نفسه فكريًا، وإشكالية الانفتاح على الكتب الفكرية، والمزالق الفكرية التسعة.</p>
+    <p class="src">قُسّمت المادة على ثلاث محاضرات بحسب محاور النص، ولكل محاضرةٍ فيديو يوتيوب مضمَّنٌ في صفحتها. المصدر الأساسي لهذا الملخص ملفٌّ نصي قابل للبحث للمحاضرة، وفيه مواضع من النص المستخرج تحتاج إلى مطابقة (انظر الملاحظة في آخر الصفحة).</p>
+  </div>
+</section>
+
+<section id="sec-2">
+  <div class="sec-head"><h2>خريطة المادة</h2><span class="muted">المحاضرات الثلاث في نظرة واحدة</span></div>
+  <div class="panel scroll"><svg viewBox="0 0 870 180" width="100%" style="min-width:820px;display:block" role="img" aria-label="خريطة المادة: البناء الفكري لطالب العلم في ثلاث محاضرات">
+<path d="M680 83 C645 83 645 33 610 33 M420 33 C385 33 385 33 350 33" fill="none" stroke-width="1.6" opacity=".8" style="stroke:var(--accent)"/>
+<path d="M680 83 C645 83 645 83 610 83 M420 83 C385 83 385 83 350 83" fill="none" stroke-width="1.6" opacity=".8" style="stroke:var(--gold)"/>
+<path d="M680 83 C645 83 645 133 610 133 M420 133 C385 133 385 133 350 133" fill="none" stroke-width="1.6" opacity=".8" style="stroke:var(--red)"/>
+<rect x="680" y="61" width="170" height="44" rx="22" style="fill:var(--ink)"/>
+<text x="765" y="88" text-anchor="middle" direction="rtl" font-size="15" font-weight="700" style="font-family:var(--display);fill:var(--bg)">البناء الفكري لطالب العلم</text>
+<rect x="420" y="17" width="190" height="32" rx="8" stroke-width="1.5" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="515" y="38" text-anchor="middle" direction="rtl" font-size="13.5" font-weight="700" style="fill:var(--accent)">المحاضرة ١</text>
+<rect x="20" y="20" width="330" height="26" rx="12" stroke-width="1.2" style="fill:var(--paper);stroke:var(--accent)"/>
+<text x="185" y="38" text-anchor="middle" direction="rtl" font-size="12.5" style="fill:var(--ink)">مدخل: الفكر والبناء الفكري وآثار ضعفه</text>
+<rect x="420" y="67" width="190" height="32" rx="8" stroke-width="1.5" style="fill:var(--gold-soft);stroke:var(--gold)"/>
+<text x="515" y="88" text-anchor="middle" direction="rtl" font-size="13.5" font-weight="700" style="fill:var(--gold)">المحاضرة ٢</text>
+<rect x="20" y="70" width="330" height="26" rx="12" stroke-width="1.2" style="fill:var(--paper);stroke:var(--gold)"/>
+<text x="185" y="88" text-anchor="middle" direction="rtl" font-size="12.5" style="fill:var(--ink)">أركان البناء الفكري ومستويات العناية الفكرية</text>
+<rect x="420" y="117" width="190" height="32" rx="8" stroke-width="1.5" style="fill:var(--red-soft);stroke:var(--red)"/>
+<text x="515" y="138" text-anchor="middle" direction="rtl" font-size="13.5" font-weight="700" style="fill:var(--red)">المحاضرة ٣</text>
+<rect x="20" y="120" width="330" height="26" rx="12" stroke-width="1.2" style="fill:var(--paper);stroke:var(--red)"/>
+<text x="185" y="138" text-anchor="middle" direction="rtl" font-size="12.5" style="fill:var(--ink)">بناء النفس فكريًا، الانفتاح، والمزالق</text>
+</svg></div>
+</section>
+
+<section id="lectures">
+  <div class="sec-head"><h2>المحاضرات</h2><span class="muted">اضغط على المحاضرة لفتح صفحتها</span></div>
+  <div class="grid">
+    <a class="card" href="lecture1.html">
+      <div class="top"><span class="num">١</span><span class="era f1">مدخل وآثار الضعف</span></div>
+      <h3>مدخل: الفكر والبناء الفكري وآثار ضعفه</h3>
+      <p>معنى الفكر والبناء الفكري، وخطأ مقابلة الفكر بالعلم الشرعي، وآثار ضعف البناء الفكري السبعة، بأمثلة: الربا والموسيقى والعين والسحر والمعجزات.</p>
+      <span class="go">افتح الصفحة ←</span>
+    </a>
+    <a class="card" href="lecture2.html">
+      <div class="top"><span class="num">٢</span><span class="era f2">الأركان والمستويات</span></div>
+      <h3>أركان البناء الفكري ومستويات العناية الفكرية</h3>
+      <p>الأدوات الست (وفي أولها منهجية الاستدلال ومنازعه)، والمعارف، والملَكة، ثم المستويات الثلاثة للعناية الفكرية ودرء التعارض مع التخصص الشرعي.</p>
+      <span class="go">افتح الصفحة ←</span>
+    </a>
+    <a class="card" href="lecture3.html">
+      <div class="top"><span class="num">٣</span><span class="era f3">بناء النفس والمزالق</span></div>
+      <h3>كيف يبني طالب العلم نفسه فكريًا: الانفتاح والمزالق</h3>
+      <p>خمسة أمور لبناء النفس فكريًا، وعناصر علاج إشكالية الانفتاح العشرة، والمزالق الفكرية التسعة.</p>
+      <span class="go">افتح الصفحة ←</span>
+    </a>
+  </div>
+</section>
+
+<section id="sec-3">
+  <div class="sec-head"><h2>مفاتيح المادة</h2><span class="muted">أهم المصطلحات وأين تجدها</span></div>
+  <div class="panel scroll">
+    <table class="tbl">
+      <thead><tr><th>المصطلح</th><th>معناه في المحاضرة</th><th>المحاضرة</th></tr></thead>
+      <tbody>
+        <tr><td>الفكر</td><td>نشاطٌ ذهني يسعى إلى توظيف معارف معيّنة في تغيير واقعٍ معيّن، وهو تعريفٌ تقريبي لا ضابط له</td><td><a href="lecture1.html">١</a></td></tr>
+        <tr><td>البناء الفكري</td><td>أن يمتلك طالب العلم معارف متنوعة وأدوات ومهارات تثمر بنيةً فكرية عميقة يعظُم بها نفعه</td><td><a href="lecture1.html">١</a></td></tr>
+        <tr><td>الجسر</td><td>ما يصل بين المادة الشرعية والواقع وبين الشرعيين وأصحاب التخصصات الأخرى فيحصل التفاهم</td><td><a href="lecture1.html">١</a></td></tr>
+        <tr><td>الإرادة الشرعية والقدرية</td><td>الشرعية ما أمر الله به وأحبّه، والقدرية ما قدّره ووقع في الكون؛ فما وقع قدرًا لا يلزم أن يكون مشروعًا</td><td><a href="lecture1.html">١</a></td></tr>
+        <tr><td>منهجية الاستدلال</td><td>دليلٌ صحيح، واستدلالٌ صحيح، وموافقةٌ للمسألة، وانتفاء معارضٍ أقوى</td><td><a href="lecture2.html">٢</a></td></tr>
+        <tr><td>منازع الاستدلال</td><td>مستند القول ومبرره، وهو أهم من مجرد معرفة القول لأنه يتغير به النظر للحكم</td><td><a href="lecture2.html">٢</a></td></tr>
+        <tr><td>الملَكة</td><td>بنيةٌ نفسية تنتج عن الأدوات والمعارف، يكون معها وعيٌ حاضر في كل القضايا: بالاتزان والفحص والاستعداد للاستفادة والموازنة</td><td><a href="lecture2.html">٢</a></td></tr>
+        <tr><td>مستويات العناية الفكرية</td><td>عموم طلبة العلم، ثم المتخصصون في أبواب علمية، ثم المتخصصون في واجبات شرعية</td><td><a href="lecture2.html">٢</a></td></tr>
+        <tr><td>التأني</td><td>تأخير الأحكام وتركها تنضج في الذهن زمنًا، ولا يعني اللامبالاة</td><td><a href="lecture3.html">٣</a></td></tr>
+        <tr><td>الكتب الوسيطة</td><td>كتبٌ شرعية تناولت قضايا فكرية، تُقرأ قبل الكتب الفكرية التي تتبنى رؤية غير شرعية</td><td><a href="lecture3.html">٣</a></td></tr>
+        <tr><td>السؤال الكاشف</td><td>سؤالٌ يعبّر عن عمق استدلالي وفهم، لا مجرد طلب توضيح</td><td><a href="lecture3.html">٣</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="sec-4">
+  <div class="sec-head"><h2>اختبارٌ جامعٌ على المادة</h2><span class="muted">٦ أسئلة تعبُر المحاضرات</span></div>
+  <div class="prose">
+    <p class="src">أسئلةٌ تربط بين المحاضرات الثلاث؛ فاختر إجابتك ليظهر الشرح. ولكل محاضرةٍ أسئلتها الخاصة في صفحتها.</p>
+  </div>
+<form class="quiz" dir="rtl">
+  <div class="mcq">
+    <p class="q">أيّ هذه الآثار السبعة لضعف البناء الفكري هو الذي تعالجه «الملَكة» بوجه خاص، لا مجرد الأدوات أو المعارف؟</p>
+    <label class="opt"><input type="radio" name="gq1"><span class="t">الانفصال عن الواقع، فهو مسألة معارف قبل كل شيء.</span></label>
+    <label class="opt ok"><input type="radio" name="gq1"><span class="t">السطحية والبساطة، لأن المفكّر يستحضر قواعد عدة معًا فلا يقف عند معطى واحد.</span></label>
+    <label class="opt"><input type="radio" name="gq1"><span class="t">الركود في المهارات، فهو مسألة تدريب فقط.</span></label>
+    <label class="opt"><input type="radio" name="gq1"><span class="t">قصور البيان الشرعي، فهو مسألة حفظٍ للأدلة.</span></label>
+    <p class="exp">فالمحاضرة الأولى ذكرت أن المفكّر يعمل بقواعد عدة في وقتٍ واحد، والثانية بيّنت أن الملَكة هي التي تجعل القواعد تعمل معًا لا قاعدةً واحدة.</p>
+  </div>
+  <div class="mcq">
+    <p class="q">كيف يجتمع خطأ الخوارج في الاستدلال (المحاضرة الثانية) مع مزلق «ردّ القول دون فهم كافة جوانبه» (المحاضرة الثالثة)؟</p>
+    <label class="opt"><input type="radio" name="gq2"><span class="t">كلاهما خطأٌ في مصدر الدليل، لا في طريقة النظر فيه.</span></label>
+    <label class="opt"><input type="radio" name="gq2"><span class="t">كلاهما نتيجة إغراقٍ في القراءة الفكرية على حساب العلم الشرعي.</span></label>
+    <label class="opt"><input type="radio" name="gq2"><span class="t">كلاهما خلافٌ فقهي مشروع بين مدرستين لكل منهما دليل.</span></label>
+    <label class="opt ok"><input type="radio" name="gq2"><span class="t">كلاهما أخذٌ بجانبٍ واحد من الدليل أو القول مع إهمال بقية جوانبه وسياقه.</span></label>
+    <p class="exp">الخوارج أخذوا ظاهر آيةٍ مقطوعةً عن مجموع الآيات، ومن يردّ القول عجلةً لم ينظر في كل ما يحتمله؛ والعلاج في الحالين منهجية نظرٍ شاملة وأناة.</p>
+  </div>
+  <div class="mcq">
+    <p class="q">أيّ هذه الأمور يجمع بين آثار الضعف (الأولى) وعلاجه (الثالثة)؟</p>
+    <label class="opt ok"><input type="radio" name="gq3"><span class="t">الخضوع للشعارات والأمزجة يعالجه التأني والاستعلاء على الصياغات بالتأسيس.</span></label>
+    <label class="opt"><input type="radio" name="gq3"><span class="t">ركود المهارات يعالجه الاستغناء عن الكتب الفكرية.</span></label>
+    <label class="opt"><input type="radio" name="gq3"><span class="t">رد بعض الحق يعالجه ترك الحديث في الواقع المعاصر.</span></label>
+    <label class="opt"><input type="radio" name="gq3"><span class="t">الانفصال عن الواقع يعالجه الاقتصار على المادة التراثية.</span></label>
+    <p class="exp">فمن أبرز ما يعالج الخضوع للشعارات: التأني وعدم الاستعجال، وفحص الاستدلال ومصادره، والكتب الوسيطة قبل الكتب الفكرية.</p>
+  </div>
+  <div class="mcq">
+    <p class="q">أيّ المستويات الثلاثة (المحاضرة الثانية) تُعنى بالقراءة التي تحذّر منها المحاضرة الثالثة في «انتقاء ما يفيد وترك المُغرِق لقلة المتخصصين»؟</p>
+    <label class="opt"><input type="radio" name="gq4"><span class="t">المستوى الأول: عموم طلبة العلم الشرعي.</span></label>
+    <label class="opt"><input type="radio" name="gq4"><span class="t">المستوى الثاني: المتخصصون في أبواب علمية معينة.</span></label>
+    <label class="opt ok"><input type="radio" name="gq4"><span class="t">المستوى الثالث: المتخصصون في واجبٍ شرعي كمواجهة الإلحاد.</span></label>
+    <label class="opt"><input type="radio" name="gq4"><span class="t">لا أحد من المستويات الثلاثة.</span></label>
+    <p class="exp">فكتب الدعوة إلى الإلحاد والبرهنة عليه لا يحتاجها إلا المتخصص بالواجب الشرعي، أما بقية طلبة العلم فلا يتأثر تأسيسهم الفكري بالابتعاد عنها.</p>
+  </div>
+  <div class="mcq">
+    <p class="q">ما القاسم المشترك بين مثال «العين والسحر والطب النفسي» في المحاضرة الأولى ومكوّن «الاستعداد النفسي للاستفادة» في الثانية؟</p>
+    <label class="opt"><input type="radio" name="gq5"><span class="t">كلاهما يدعو إلى تقديم المنهج التجريبي على النص الشرعي.</span></label>
+    <label class="opt ok"><input type="radio" name="gq5"><span class="t">كلاهما يتطلب أن يستفيد طالب العلم من أهل التخصصات الأخرى ويمدّ الجسور معهم لا أن يسفّههم.</span></label>
+    <label class="opt"><input type="radio" name="gq5"><span class="t">كلاهما يرى أن الشرعي لا حاجة له بالعلوم المعاصرة.</span></label>
+    <label class="opt"><input type="radio" name="gq5"><span class="t">كلاهما مثالٌ على ردّ بعض الحق.</span></label>
+    <p class="exp">وهو ما تؤكده المحاضرة الثالثة في مزلق «عدم احترام التخصصات المعاصرة الدقيقة».</p>
+  </div>
+  <div class="mcq">
+    <p class="q">لماذا تبقى القاعدة الواحدة الصحيحة (كبناء الشريعة للمصالح) خطرًا إذا عملت وحدها؟</p>
+    <label class="opt"><input type="radio" name="gq6"><span class="t">لأنها غير ثابتة عند العلماء ويكثر الخلاف في إثباتها.</span></label>
+    <label class="opt"><input type="radio" name="gq6"><span class="t">لأنها لا تُستعمل إلا في أبواب المعاملات.</span></label>
+    <label class="opt"><input type="radio" name="gq6"><span class="t">لأن الأئمة نهوا عن تعليل الأحكام بالمصالح.</span></label>
+    <label class="opt ok"><input type="radio" name="gq6"><span class="t">لأن صاحبها يحرّف بها أي حكمٍ ويقطّع الأبواب إذا لم تعمل معها أخواتها وقيودها.</span></label>
+    <p class="exp">ولهذا شبّه المحاضر ذلك بحامل المطرقة الذي يبحث عن أي مسمار؛ والمطلوب مجموع قواعد وأدوات تعمل في وقت واحد.</p>
+  </div>
+  <button type="reset" class="rst">أعد المحاولة من البداية ↺</button>
+</form>
+</section>
+
+<section id="sec-5">
+  <div class="sec-head"><h2>مراجع المادة</h2></div>
+  <div class="extras">
+    <div class="extra">
+      <strong class="ref-title">البناء الفكري لطالب العلم، د. فهد بن صالح العجلان</strong>
+      <p>المصدر الأساسي: نصّ المحاضرة (٥٣ صفحة)، من برنامج «عطاء: البناء المنهجي». وهو ملفٌّ نصي، ويُرجع إلى الفيديوهات الثلاثة المضمَّنة في صفحات المحاضرات.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sec-6">
+  <div class="sec-head"><h2>المذاكرة والملاحظات</h2></div>
+  <div class="extras">
+    <div class="how">
+      <strong>طريقة المذاكرة المقترحة</strong>
+      <ol>
+        <li>ابدأ بخريطة المادة أعلاه، ثم مفاتيح المادة.</li>
+        <li>ادرس المحاضرات بالترتيب: الخريطة الذهنية لكل محاضرة أولًا، ثم محاورها وأمثلتها.</li>
+        <li>اختم كل محاضرة بأسئلتها، ثم اختبر نفسك في الاختبار الجامع هنا.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="note">
+    <span class="cal-t">ملاحظة على النصوص والتقسيم</span>
+    <p>قُسّمت المادة على محاور النص إلى ثلاث محاضرات (المدخل وآثار الضعف، ثم الأركان والمستويات، ثم بناء النفس والانفتاح والمزالق)، وربطُ كل محاضرة بفيديو يوتيوب بحسب ترتيب الروابط المقدَّمة؛ ويُراجَع هذا الربط عند الحاجة. والآيات نُقلت من المصحف مع ذكر السورة ورقم الآية، والأحاديث بلفظها، وأمثلة المحاضِر وردت بمعناها.</p>
+  </div>
+</section>
+</div></main>
+<footer><div class="in"><span>مُدارسات</span><span>ملخصات للمذاكرة، والمرجع الأساسي هو المحاضرات نفسها</span></div></footer>
+</body>
+</html>
