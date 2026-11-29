@@ -55,11 +55,39 @@ account** and is chosen under **Workers & Pages → Overview → Subdomain → C
 
 - Pick a neutral name that contains no personal name, because it appears in the public address and in every page's source.
 - Changing it breaks the old address and links already shared. After a change, update `baseUrl`, run `python3 build.py`, and push.
-- To avoid `workers.dev` altogether, add a custom domain (below).
+- To avoid `workers.dev` altogether, add a custom domain (see [Custom domain](#custom-domain)).
 
 Make the GitHub repository private once the site works (**Settings → General → Danger Zone → Change visibility**). The Cloudflare app keeps
 access because it was granted per repository. Then check the live site: view the source of any page (Ctrl+U) and search it for any name
 you want hidden. The only third-party hits expected are the YouTube embed addresses and the font licence links in `assets/fonts/`.
+
+---
+
+## Custom domain
+
+A custom domain is better for search engines and trust than a `workers.dev` address, and it keeps your account name out of the URL.
+
+1. **Get a domain.** Register it in Cloudflare (**Domain Registration → Register Domains**, sold at cost, DNS set up for you), or register it
+   elsewhere, then **Add a domain** in Cloudflare and change the registrar's nameservers to the two Cloudflare gives you. The domain must use
+   Cloudflare DNS before it can be attached to the Worker.
+2. **Attach it.** **Workers & Pages → mudarasat → Settings → Domains & Routes → Add → Custom domain**, enter the domain (for example
+   `example.com`) and confirm. Cloudflare creates the DNS record and the HTTPS certificate; it takes a few minutes. If you also add `www`,
+   pick one address as the main one and redirect the other to it (a Redirect Rule), so the two are not seen as duplicate sites.
+3. **Tell the site its new address.** Only after step 2 works, set `baseUrl` in `src/site.json` (keep the trailing slash), then rebuild and push:
+
+   ```
+   python3 build.py
+   python3 tools/check_site.py
+   git add -A && git commit -m "Set the custom domain" && git push
+   ```
+
+   The build rewrites the canonical links, the JSON-LD, `og:url`, `og:image`, `sitemap.xml`, `robots.txt` and `llms.txt`.
+4. **Retire the old address.** Switch the `workers.dev` route off in **Domains & Routes** so the site is not served from two addresses (the
+   canonical links already point to the new one).
+5. **Search engines.** Add the new domain as a property in Google Search Console and Bing Webmaster Tools and submit
+   `https://<domain>/sitemap.xml`.
+6. **Check.** Open `/robots.txt` and `/sitemap.xml` on the new domain and view the source of a lecture: its canonical link must show the new
+   domain. The offline cache is per address, so returning visitors on the new domain start with a fresh cache.
 
 ---
 
