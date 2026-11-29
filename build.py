@@ -110,6 +110,46 @@ def walk_files(base):
             yield os.path.join(d, f)
 
 
+# ---------------------------------------------------------------------------------------
+# SEO helpers (canonical link + schema.org JSON-LD). Cloudflare serves X.html as /X and index.html as a
+# folder address, so the canonical address is that clean form (never an address that redirects).
+# NOTE: build.ps1 does not have this step yet; build.py is the reference for it.
+# ---------------------------------------------------------------------------------------
+SEO_BEGIN = '<!-- seo:begin -->'
+SEO_END = '<!-- seo:end -->'
+
+
+def canon_rel(rp):
+    if rp == 'index.html':
+        return ''
+    if rp.endswith('/index.html'):
+        return rp[:-len('index.html')]
+    if rp.endswith('.html'):
+        return rp[:-len('.html')]
+    return rp
+
+
+def ld_json(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+
+
+def seo_block(url, graph):
+    out = SEO_BEGIN + '\n<link rel="canonical" href="' + esc(url) + '">'
+    if graph:
+        out += '\n<script type="application/ld+json">' + ld_json({'@context': 'https://schema.org', '@graph': graph}) + '</script>'
+    return out + '\n' + SEO_END
+
+
+def breadcrumb_ld(items):
+    return {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': name, 'item': url} for i, (name, url) in enumerate(items)]}
+
+
+def meta_content(raw, attr, name):
+    m = re.search(r'<meta\s+%s="%s"\s+content="([^"]*)"' % (attr, re.escape(name)), raw)
+    return html_text(m.group(1)) if m else ''
+
+
 def main(check):
     site = read_json(os.path.join(SRC, 'site.json'))
     for field in ('baseUrl', 'siteName', 'ancestors'):
@@ -132,6 +172,9 @@ def main(check):
     stale = []
     written = unchanged = pages = 0
     deck_lessons = []
+    generated = set()
+    course_info = {}
+    lecture_urls = []
 
     for cf in course_files:
         cdir = os.path.dirname(cf)
@@ -157,6 +200,9 @@ def main(check):
         trail.append({'href': 'index.html', 'label': str(course['name'])})
 
         lessons = sorted(course['lessons'], key=lambda l: int(l['n']))
+        course_info[rel] = str(course['name'])
+        course_url = base_url + canon_rel(rel + '/index.html')
+        org = {'@type': 'Organization', 'name': str(site['siteName']), 'url': base_url}
         wanted = ['lecture%s.html' % l['n'] for l in lessons]
         if len(set(wanted)) != len(wanted):
             raise BuildError('%s/course.json lists a lesson number twice' % rel)
@@ -207,7 +253,22 @@ def main(check):
             if 'description' not in lesson or str(lesson['description']).strip() == '':
                 raise BuildError('%s/course.json: lesson %s needs a non-empty description (used for search and share previews)' % (rel, lesson['n']))
 
+            page_url = base_url + canon_rel('%s/%s' % (rel, file))
+            lecture_urls.append(page_url)
+            crumbs = [(t_label, base_url + canon_rel(t_path)) for t_label, t_path in
+                      [(ancestor_label[('/'.join(segments[:i]) if i > 0 else '')],
+                        ('/'.join(segments[:i]) + '/index.html') if i > 0 else 'index.html') for i in range(depth)]]
+            crumbs.append((str(course['name']), course_url))
+            crumbs.append((str(lesson['title']), page_url))
+            seo = seo_block(page_url, [
+                {'@type': 'Article', 'headline': str(lesson['title']), 'description': str(lesson['description']),
+                 'inLanguage': 'ar', 'url': page_url, 'mainEntityOfPage': page_url,
+                 'isPartOf': {'@type': 'Course', 'name': str(course['name']), 'url': course_url},
+                 'author': org, 'publisher': org},
+                breadcrumb_ld(crumbs)])
+
             page = render(tpl['lecture'], {
+                'seo': seo,
                 'source': src_rel,
                 'title': esc(str(lesson['title']) + str(course['titleSuffix'])),
                 'description': esc(str(lesson['description'])),
@@ -223,6 +284,7 @@ def main(check):
 
             out_path = os.path.join(ROOT, *('%s/%s' % (rel, file)).split('/'))
             pages += 1
+            generated.add('%s/%s' % (rel, file))
             current = read_text(out_path) if os.path.isfile(out_path) else None
             if current == page:
                 unchanged += 1
@@ -232,6 +294,92 @@ def main(check):
             else:
                 write_text(out_path, page)
                 written += 1
+
+    # ---------------------------------------------------------------------------------------
+    # SEO: canonical + JSON-LD on the hand-written pages, plus sitemap.xml, robots.txt, llms.txt
+    # ---------------------------------------------------------------------------------------
+    seo_skip = ('/.git/', '/.github/', '/.claude/', '/src/', '/tools/', '/node_modules/', '/refs/')
+    org = {'@type': 'Organization', 'name': str(site['siteName']), 'url': base_url}
+    hand_pages = []      # (rel, title, description)
+    sitemap_urls = []
+    for f in sorted(walk_files(ROOT), key=lambda x: rel_of(x).encode('utf-16-be')):
+        if not f.endswith('.html'):
+            continue
+        rp = rel_of(f)
+        if any(d in '/' + rp for d in seo_skip):
+            continue
+        if rp in generated:
+            continue
+        raw = read_text(f)
+        url = base_url + canon_rel(rp)
+        rdir = rp[:-len('/index.html')] if rp.endswith('/index.html') else ''
+        title_m = re.search(r'<title>(.*?)</title>', raw, S)
+        title = html_text(title_m.group(1)) if title_m else ''
+        desc = meta_content(raw, 'name', 'description')
+        graph = []
+        if rp == 'index.html':
+            graph = [{'@type': 'WebSite', 'name': str(site['siteName']), 'url': base_url, 'description': desc,
+                      'inLanguage': 'ar', 'publisher': org}]
+        elif rdir in ancestor_label and rdir:
+            graph = [{'@type': 'CollectionPage', 'name': ancestor_label[rdir], 'description': desc,
+                      'inLanguage': 'ar', 'url': url, 'isPartOf': {'@type': 'WebSite', 'name': str(site['siteName']), 'url': base_url}},
+                     breadcrumb_ld([(ancestor_label[''], base_url), (ancestor_label[rdir], url)])]
+        elif rdir in course_info:
+            top = rdir.split('/')[0]
+            graph = [{'@type': 'Course', 'name': course_info[rdir], 'description': desc, 'inLanguage': 'ar',
+                      'url': url, 'provider': org},
+                     breadcrumb_ld([(ancestor_label[''], base_url), (ancestor_label[top], base_url + top + '/'),
+                                    (course_info[rdir], url)])]
+        block = seo_block(url, graph)
+        if SEO_BEGIN in raw:
+            new = re.sub(re.escape(SEO_BEGIN) + r'.*?' + re.escape(SEO_END), lambda m: block, raw, count=1, flags=S)
+        else:
+            if '</head>' not in raw:
+                raise BuildError('%s has no </head>' % rp)
+            new = raw.replace('</head>', block + '\n</head>', 1)
+        if new != raw:
+            if check:
+                stale.append(rp)
+            else:
+                write_text(f, new)
+        hand_pages.append((rp, title, desc))
+        if rp not in ('review/index.html', 'search/index.html'):
+            sitemap_urls.append(url)
+    sitemap_urls = sorted(set(sitemap_urls + lecture_urls), key=lambda u: u.encode('utf-16-be'))
+
+    sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+               ''.join('  <url><loc>%s</loc></url>\n' % esc(u) for u in sitemap_urls) + '</urlset>\n')
+    ai_bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User',
+               'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot']
+    robots = ('# Generated by build.py - do not edit. Everything public may be crawled, search engines and AI assistants included.\n'
+              'User-agent: *\nAllow: /\n\n' +
+              ''.join('User-agent: %s\nAllow: /\n\n' % b for b in ai_bots) +
+              'Sitemap: %ssitemap.xml\n' % base_url)
+    home = next((d for (rp, t, d) in hand_pages if rp == 'index.html'), '')
+    llms = '# %s\n\n> %s\n\n' % (site['siteName'], home)
+    llms += ('موقع عربي ثابت لتلخيص دروس العلوم الشرعية والعربية، بلا حسابات ولا إعلانات. '
+             'كل مادة سلسلة محاضرات، ولكل محاضرة ملخص وشجرة ذهنية وأسئلة مراجعة.\n\n')
+    by_top = {}
+    for (rp, t, d) in hand_pages:
+        rdir = rp[:-len('/index.html')] if rp.endswith('/index.html') else ''
+        if rdir in course_info:
+            by_top.setdefault(rdir.split('/')[0], []).append((course_info[rdir], base_url + canon_rel(rp), d))
+    for a in site['ancestors']:
+        top = str(a['path'])
+        if top and top in by_top:
+            llms += '## %s\n\n' % a['label']
+            for name, u, d in by_top[top]:
+                llms += '- [%s](%s)%s\n' % (name, u, (': ' + d) if d else '')
+            llms += '\n'
+    llms += '## للمزيد\n\n- [خريطة الموقع](%ssitemap.xml)\n' % base_url
+    for fname, text in (('sitemap.xml', sitemap), ('robots.txt', robots), ('llms.txt', llms)):
+        fpath = os.path.join(ROOT, fname)
+        cur = read_text(fpath) if os.path.isfile(fpath) else None
+        if cur != text:
+            if check:
+                stale.append(fname)
+            else:
+                write_text(fpath, text)
 
     # ---------------------------------------------------------------------------------------
     # Site search index

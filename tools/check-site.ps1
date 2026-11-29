@@ -363,6 +363,7 @@ foreach ($pf in $pages) {
             if ($href -match '^https://') {
                 $h = ([uri]$href).Host.ToLower()
                 if ($tagName -eq 'iframe' -and $embedHosts -contains $h) { continue }
+                if ($tagName -eq 'link' -and $attrs -match 'rel="canonical"') { continue }
                 if ($tagName -ne 'a' -and $fontHosts -notcontains $h) { Fail $rel $line "external resource from $h (everything is self-hosted, fonts included; an <a> link is fine)" }
                 continue
             }

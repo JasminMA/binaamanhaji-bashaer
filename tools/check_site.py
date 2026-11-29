@@ -383,6 +383,8 @@ def main():
                     h = (urlparse(href).hostname or '').lower()
                     if tag_name == 'iframe' and h in embed_hosts:
                         continue
+                    if tag_name == 'link' and search(r'rel="canonical"', attrs, I):
+                        continue
                     if tag_name != 'a' and h not in font_hosts:
                         fail(rel, line, 'external resource from %s (everything is self-hosted, fonts included; an <a> link is fine)' % h)
                     continue
