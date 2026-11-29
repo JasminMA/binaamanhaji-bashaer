@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Linux/macOS/Windows port of tools/list-quizzes.ps1 (Python 3.8+, standard library only).
+"""Lists the quizzes of the site (Python 3.8+, standard library only).
 
 Lists every quiz question on the site with its marked answer and explanation, plus mechanical red flags,
 so the answers can be re-checked against the lesson text and the transcript (see the quiz-answer-check skill).

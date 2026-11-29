@@ -43,8 +43,6 @@ Cloudflare settings that matter:
    git add -A && git commit -m "Set the site address" && git push
    ```
 
-   On Windows you can use `./build.ps1` and `./tools/check-site.ps1` instead; the two versions give identical output.
-
 Then open the address and check: the home page, a course, a lecture, search, the review page, the embedded videos, and offline
 mode (open a few pages, turn the network off in DevTools, reload).
 

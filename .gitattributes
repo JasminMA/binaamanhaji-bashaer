@@ -1,5 +1,5 @@
 # Keep line endings the same on every machine: text files are LF in the repository and in the working copy,
-# so Windows no longer warns "LF will be replaced by CRLF" and build.ps1 -Check gives the same result everywhere.
+# so Windows no longer warns "LF will be replaced by CRLF" and build.py --check gives the same result everywhere.
 * text=auto eol=lf
 
 # Binary files: never touch.

@@ -10,7 +10,6 @@ src/
 tools/
 wrangler.jsonc
 .assetsignore
-*.ps1
 *.md
 _config.yml
 .gitattributes

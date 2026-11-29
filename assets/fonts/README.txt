@@ -9,4 +9,4 @@ Source: the files Google Fonts serves (fonts.gstatic.com), only the "arabic" and
 (the site uses no other characters). The @font-face rules are in ../fonts.css.
 
 To update or add a font: download the .woff2 files, put them here, add the matching @font-face rule to ../fonts.css
-and run tools/check-site.ps1, which fails if a font file is missing or a page does not load fonts.css.
+and run tools/check_site.py, which fails if a font file is missing or a page does not load fonts.css.

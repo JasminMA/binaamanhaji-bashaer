@@ -1,6 +1,6 @@
 # Diagram label-fit check
 
-`tools/check-site.ps1` cannot tell whether an SVG label is wider than its box. Check it in a browser
+`tools/check_site.py` cannot tell whether an SVG label is wider than its box. Check it in a browser
 after building a course (step 3 of `.claude/courses-plan.md`):
 
 1. Serve the repository root over http (the `site` entry in `.claude/launch.json`, port 8765).

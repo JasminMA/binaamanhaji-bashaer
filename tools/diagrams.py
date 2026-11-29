@@ -6,7 +6,7 @@
   fill_placeholders(path, {name: html})  replaces <!--SVG:name--> markers in a lesson source
 
 A course keeps its diagram definitions in <course>/refs/diagrams.py and runs them once,
-before build.ps1. See .claude/courses-plan.md (step 3) and tools/check-labels.md."""
+before build.py. See .claude/courses-plan.md (step 3) and tools/check-labels.md."""
 import io, sys
 
 COLORS = ['accent', 'gold', 'red']

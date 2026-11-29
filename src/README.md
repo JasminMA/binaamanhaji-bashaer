@@ -10,20 +10,20 @@ src/
   <specialty>/<course>/
     course.json                   course name, wording ("الدرس"/"المحاضرة"…) and the ordered lessons
     lectureN.html                 ONLY the lesson body, from <header id="main" tabindex="-1"> to the end of the last <section>
-build.ps1                         the generator (repo root)
+build.py                         the generator (repo root)
 ```
 
 ## Build
 
-No installs needed: it only uses PowerShell, which ships with Windows (5.1 or 7).
+Needs Python 3.8+ only (standard library, nothing to install). The same commands work on Windows, macOS and Linux.
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1          # write the pages
-powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Check   # exit 1 if a page is out of date
+python3 build.py          # write the pages
+python3 build.py --check   # exit 1 if a page is out of date
 ```
 
 Commit the source **and** the generated pages together. The generated pages are what GitHub Pages serves,
-and they also open straight from disk. `-Check` is for catching a forgotten rebuild or a hand-edited page
+and they also open straight from disk. `--check` is for catching a forgotten rebuild or a hand-edited page
 (for example in a future CI job).
 
 ## Add a lesson
@@ -41,7 +41,7 @@ and they also open straight from disk. `-Check` is for catching a forgotten rebu
 Create `src/<specialty>/<new-course>/` with a `course.json` (copy a sibling's) and its lesson files.
 A course under a new specialty needs the specialty added to `ancestors` in `site.json` (path = folder name, label = its Arabic name),
 an `index.html` for it (copy a sibling specialty page), and a card for it on the home page.
-`tools/check-site.ps1` fails if the home page misses a specialty or a specialty page misses one of its courses.
+`tools/check_site.py` fails if the home page misses a specialty or a specialty page misses one of its courses.
 
 ## Change the design
 
@@ -54,28 +54,28 @@ not listed in `course.json` (and the reverse), and any template typo.
 
 ## Checks
 
-`tools/check-site.ps1` checks every page: generated pages up to date, RTL and accessibility basics, balanced tags,
+`tools/check_site.py` checks every page: generated pages up to date, RTL and accessibility basics, balanced tags,
 duplicate ids, broken links and `#fragments`, pages nothing links to, shared CSS (dark mode, stray `*/`) and the
 security rules (no external scripts, no `http://`, no inline handlers or injection sinks, no local paths or emails).
 It exits with 1 if anything is wrong.
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/check-site.ps1
+python3 tools/check_site.py
 ```
 
 GitHub runs it on every push to `main` and on every pull request (`.github/workflows/checks.yml`); a red cross on
 the commit means a problem to fix. It only reads the repository, it never edits pages or changes how the site is published.
 
-## Running the scripts on Linux / macOS (no PowerShell)
+## All the scripts
 
-Every PowerShell script has a Python 3 twin (standard library only, except `make_social_images.py`, which needs Pillow and a Chromium browser).
-They produce byte-identical output to the `.ps1` versions, so use either; keep the two in sync when a rule changes.
+Every script is Python 3 (standard library only, except `make_social_images.py`, which needs Pillow and a Chromium browser).
+There are no PowerShell versions any more; use the same commands on every system.
 
 ```
-python3 build.py              # same as build.ps1  (add --check to only verify)
-python3 tools/check_site.py   # same as tools/check-site.ps1
-python3 tools/list_quizzes.py [--path <folder or page>] [--summary]   # same as tools/list-quizzes.ps1
-python3 tools/make_social_images.py [--out-dir DIR]                   # same as tools/make-social-images.ps1
+python3 build.py              # generate pages, search index, flashcards, sw.js, sitemap.xml, robots.txt, llms.txt (add --check to only verify)
+python3 tools/check_site.py   # check every page
+python3 tools/list_quizzes.py [--path <folder or page>] [--summary]   # list every quiz question
+python3 tools/make_social_images.py [--out-dir DIR]                   # regenerate the share card and icons
 ```
 
 ## Quiz scores
@@ -118,7 +118,7 @@ Three kinds of diagram exist, and each follows dark mode in its own way:
 - **White badge labels** (`<text fill="#fff">` on a `--accent`/`--gold`/`--red` badge): allowed. In dark mode those badges turn light, so `assets/lecture.css` and `assets/site.css` turn the labels dark.
 - **Fixed-colour diagrams** (hex colours such as `fill="#8c2f39"`): wrap them in `<div class="dia">`. That panel is white in light mode and inverted (`filter: invert(.9) hue-rotate(180deg)`) in dark mode, which flips the surface and text and keeps the hues.
 
-`tools/check-site.ps1` warns about an SVG that uses hex colours outside a `.dia` panel, because it would stay bright in dark mode.
+`tools/check_site.py` warns about an SVG that uses hex colours outside a `.dia` panel, because it would stay bright in dark mode.
 The dark-mode rules are kept identical in the two stylesheets (the index pages use `site.css`).
 
 ## Share previews, descriptions and icons
@@ -132,9 +132,9 @@ the description, an image and a title. Every page now carries them.
 - **Hand-written pages** (home, specialty, course pages, glossary) carry the same block by hand: copy it from a sibling and change
   the description, `og:title` (same as the page title) and `og:url` (the page's real public address, ending in `/` for an `index.html`).
 - **Images:** `assets/og-card.png` (1200x630, the card chat apps show), `assets/favicon.svg` (tab icon) and `assets/apple-touch-icon.png`.
-  They are made from `src/social/card.html` and `assets/favicon.svg` by `tools/make-social-images.ps1` (needs Microsoft Edge).
+  They are made from `src/social/card.html` and `assets/favicon.svg` by `tools/make_social_images.py` (needs Pillow and a Chromium browser).
   Run it only when the look changes.
-- `tools/check-site.ps1` checks all of it: description present, the whole Open Graph block, `og:url` matches the page, `og:image` is an
+- `tools/check_site.py` checks all of it: description present, the whole Open Graph block, `og:url` matches the page, `og:image` is an
   absolute address whose file exists and is 1200x630, and the icon links resolve.
 
 Chat apps keep a copy of the preview for a while. After changing a title, description or image, a link already shared may keep showing the old
@@ -152,7 +152,7 @@ preview until the app refreshes it.
   (no quiz scores, no names) and nothing is sent anywhere. Stored data is validated as untrusted. If storage is blocked (private window), the
   feature stays hidden and the pages work as before; without JavaScript nothing appears.
 - Progress lives in one browser only (no account), so it does not follow the student to another device.
-- The script carries a `security-reviewed:storage` comment marker. `tools/check-site.ps1` only accepts that marker when the code really uses
+- The script carries a `security-reviewed:storage` comment marker. `tools/check_site.py` only accepts that marker when the code really uses
   `try/catch`, and it still warns about any `location.search/hash` or `document.referrer` reads and fails on injection code or network calls.
 
 ## Keyboard access: skip link and focus ring
@@ -164,7 +164,7 @@ preview until the app refreshes it.
 - **Focus ring.** `assets/site.css` and `assets/lecture.css` both define `:focus-visible{outline:3px solid var(--accent);outline-offset:3px}`, so every link, button,
   card and radio shows where the keyboard is, in light and dark mode. Mouse clicks do not show it. Never remove an outline; style it instead.
 - **Reduced motion.** With "reduce motion" switched on in the system, the cards stop lifting on hover/focus.
-- **Checks.** `tools/check-site.ps1` fails when a page lacks the skip link, the single `id="main"` (with `tabindex="-1"`) or a `<main>`, when the shared CSS
+- **Checks.** `tools/check_site.py` fails when a page lacks the skip link, the single `id="main"` (with `tabindex="-1"`) or a `<main>`, when the shared CSS
   lacks the skip/focus rules, or when any CSS or inline style removes an outline (`outline:none` / `outline:0`; only `[tabindex="-1"]` targets are exempt).
   A new hand-written index page: copy the skip link and `<main id="main" tabindex="-1">` from a sibling.
 
@@ -180,7 +180,7 @@ The site makes no request to Google (or any other host): the fonts are files in 
 - **Fallback:** if a font file cannot load, the CSS falls back to `Tahoma` / `Segoe UI`, so text always shows (`font-display:swap`). Some browsers
   (Firefox in particular) can refuse font files outside the page's own folder when a page is opened straight from disk; the site then simply uses
   the fallback font there. On the published site, and in Chrome/Edge from disk, the real fonts load.
-- **Checks:** `tools/check-site.ps1` fails when a page does not link `fonts.css`, when `fonts.css` points at a missing or non-`.woff2` file, when
+- **Checks:** `tools/check_site.py` fails when a page does not link `fonts.css`, when `fonts.css` points at a missing or non-`.woff2` file, when
   a font family the pages ask for has no `@font-face`, or when anything loads from an outside host (the old Google exception is gone).
 - **Adding or updating a font:** put the `.woff2` in `assets/fonts/`, add its `@font-face` to `assets/fonts.css`, add its licence, run the check.
 
@@ -188,17 +188,17 @@ The site makes no request to Google (or any other host): the fonts are files in 
 
 After one visit with internet, the whole study site opens with no connection, and phones can add it to the home screen as an app.
 
-- **`sw.js`** (site root) is the service worker. **Do not edit it:** `build.ps1` generates it from `src/sw.template.js`, filling in the list of files
+- **`sw.js`** (site root) is the service worker. **Do not edit it:** `build.py` generates it from `src/sw.template.js`, filling in the list of files
   to keep (every page, stylesheet, script, font and icon: about 52 files, 2.5 MB; not `refs/` PDFs and transcripts, not the share card) and a
   `VERSION` that is a hash of those files' content. So the browser downloads the site again exactly when something changes, swaps to the new
-  cache and deletes the old one. `build.ps1` rewrites it on every build and `-Check` fails if it is stale, so **run the build after any change
+  cache and deletes the old one. `build.py` rewrites it on every build and `-Check` fails if it is stale, so **run the build after any change
   to a page, style, script or font, and commit `sw.js`** (the GitHub check enforces this).
 - **How it answers:** a request for a cached file is served from the cache (instant, works offline); anything else goes to the network. If the
   network is down and the page is not cached, a short Arabic "not available offline" page appears instead of the
   browser's error. It only touches same-site GET requests.
 - **`assets/offline.js`** registers the worker (every page loads it; the lecture template does it for lessons, a new hand-written page copies the
   line from a sibling). It only runs on https or localhost; from a file on disk the site just works online as before.
-- **`manifest.webmanifest`** + `assets/icon-192.png` / `icon-512.png` make the site installable. `tools/make-social-images.ps1` regenerates the icons
+- **`manifest.webmanifest`** + `assets/icon-192.png` / `icon-512.png` make the site installable. `tools/make_social_images.py` regenerates the icons
   from `assets/favicon.svg`. Every page links the manifest.
 - **Security:** `sw.js` is the only script allowed to call `fetch`, and the check accepts only `fetch(event.request)` (it passes the page's own
   request through) plus the `security-reviewed:network` marker. It cannot reach another site, and `importScripts` is rejected.
@@ -212,9 +212,9 @@ After one visit with internet, the whole study site opens with no connection, an
 
 `search/index.html` searches the text of every lesson, course page and the glossary at once, entirely in the browser (works offline).
 
-- **Index:** `assets/search-index.js` is **generated** by `build.ps1` (do not edit): one entry per page *section* (page, page title, section
+- **Index:** `assets/search-index.js` is **generated** by `build.py` (do not edit): one entry per page *section* (page, page title, section
   heading, section id, plain text), about 300 entries, 850 KB (served compressed; only the search page loads it). Quizzes (multiple choice and the
-  open `<details>` Q&A) are left out. `build.ps1 -Check` fails when it is stale, so after any change to page text run the build and commit it
+  open `<details>` Q&A) are left out. `build.py -Check` fails when it is stale, so after any change to page text run the build and commit it
   (the build also regenerates `sw.js`, which caches the index for offline use).
 - **Section ids:** results open the exact section, so every `<section>` has an id. Lesson pages get `sec-1`, `sec-2`... from the build (lesson sources
   keep a bare `<section>`); hand-written pages carry `id="sec-N"` (or a descriptive id) themselves. The site check fails on a `<section>` without an id.
@@ -234,11 +234,11 @@ The site check only verifies that quizzes are well formed. Whether each marked a
 `quiz-answer-check` skill (`.claude/skills/quiz-answer-check/SKILL.md`) and its helper:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/list-quizzes.ps1 -Summary
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/list-quizzes.ps1 -Path hadith-sciences/nazm-almuaeen/lecture2.html
+python3 tools/list_quizzes.py --summary
+python3 tools/list_quizzes.py --path hadith-sciences/nazm-almuaeen/lecture2.html
 ```
 
-- `tools/list-quizzes.ps1` lists every multiple-choice question with its options, the `[CORRECT]` one and the explanation, plus the open Q&A
+- `tools/list_quizzes.py` lists every multiple-choice question with its options, the `[CORRECT]` one and the explanation, plus the open Q&A
   (`<details>`) with answers, and prints red flags (not exactly one marked answer, duplicate options, the marked text repeated in another option,
   missing explanation) and bias statistics (position of the marked answer; how often it is also the longest option). It only reads files.
 - The skill then compares each marked answer with the lesson, then the transcript in `refs/`, checks every wrong option is really wrong, checks the
@@ -248,7 +248,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/list-quizzes.ps1 -Path
 
 `review/index.html` turns the lessons into a spaced-repetition deck (about 430 cards, entirely in the browser, works offline).
 
-- **Cards:** `assets/cards-data.js` is **generated** by `build.ps1` (do not edit) from the lesson sources, so there is nothing extra to write when
+- **Cards:** `assets/cards-data.js` is **generated** by `build.py` (do not edit) from the lesson sources, so there is nothing extra to write when
   a lesson is added or changed. Four kinds: `q` every multiple-choice review question (front: the question; back: the marked answer, with the
   explanation underneath), `o` every open Q&A (`<details>`), `s` a bold-led point of «خلاصة الدرس» (front: the bold heading; back: the rest),
   `z` any other summary point that has bold words (front: the sentence with the bold words blanked as `[ ... ]`; back: those words).
@@ -266,7 +266,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/list-quizzes.ps1 -Path
   carry `<a class="tab review" ...>`); the check requires it on every page except the review page itself.
 - **Checks:** the page's ids and script order (cards before `review.js`), the deck parses, every card id is unique 8-hex, every card points at a real
   lesson page and an id that exists in it, no card text holds HTML, every lesson has cards, `review.js` has the storage marker and key; the deck is
-  also covered by `build.ps1 -Check` (stale when a lesson's questions or summary change).
+  also covered by `build.py -Check` (stale when a lesson's questions or summary change).
 
 ## Source files in `refs/` are private
 
@@ -275,4 +275,4 @@ authors (and the `quiz-answer-check` and `add-new-material` skills) can read the
 
 - Course pages do not describe or name the source files, and never link to them.
 - GitHub Pages skips them through `exclude` in `_config.yml`; Cloudflare Pages deletes them in its build command (see `DEPLOY.md`).
-- `tools/check-site.ps1` fails if any page links into `refs/`.
+- `tools/check_site.py` fails if any page links into `refs/`.

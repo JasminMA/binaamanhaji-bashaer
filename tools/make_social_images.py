@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Linux/macOS/Windows port of tools/make-social-images.ps1.
+"""Share-preview images generator (needs Pillow and a Chromium browser).
 
 Regenerates the share-preview images from their sources:
   assets/og-card.png          (1200x630)  from src/social/card.html

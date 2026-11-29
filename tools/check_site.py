@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Linux/macOS/Windows port of tools/check-site.ps1 (no PowerShell needed; Python 3.8+, standard library only).
+"""Checks the whole site (Python 3.8+, standard library only; runs the same on Windows, macOS and Linux).
 
 Checks every page of the site: structure, RTL/accessibility, links, orphans, CSS and security.
 Exit code 1 if any ERROR is found (warnings do not fail the run), 2 if the checker itself crashes.
 
   python3 tools/check_site.py
 
-Keep it in sync with check-site.ps1: every rule there has the same message and meaning here.
-(PowerShell's -match is case-insensitive, hence re.I wherever the original used -match / -notmatch;
- [regex]::Match without options is case-sensitive, hence no flag there.)
 """
 import io
 import json

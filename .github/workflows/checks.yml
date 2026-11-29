@@ -3,7 +3,6 @@ name: Site checks
 # Runs tools/check_site.py (which also runs build.py --check) on every push to main
 # and on every pull request. It only reads the repository: it never changes pages
 # and has nothing to do with how the site is published.
-# The PowerShell versions (tools/check-site.ps1, build.ps1) give identical results.
 on:
   push:
     branches: [main]
