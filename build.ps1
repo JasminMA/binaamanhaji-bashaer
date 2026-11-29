@@ -75,10 +75,80 @@ function ConvertTo-ArabicDigits([int]$n) {
     return -join $chars
 }
 
+# ---------------------------------------------------------------------------------------------
+# SEO helpers (canonical link + schema.org JSON-LD). Cloudflare serves X.html as /X and index.html as a
+# folder address, so the canonical address is that clean form (never an address that redirects).
+# Keep in sync with the SEO helpers in build.py (same bytes out).
+# ---------------------------------------------------------------------------------------------
+$seoBegin = '<!-- seo:begin -->'
+$seoEnd = '<!-- seo:end -->'
+
+function Canon-Rel([string]$rp) {
+    if ($rp -eq 'index.html') { return '' }
+    if ($rp.EndsWith('/index.html')) { return $rp.Substring(0, $rp.Length - 'index.html'.Length) }
+    if ($rp.EndsWith('.html')) { return $rp.Substring(0, $rp.Length - '.html'.Length) }
+    return $rp
+}
+
+function Ld-Str([string]$s) {
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.Append('"')
+    foreach ($ch in $s.ToCharArray()) {
+        $c = [int]$ch
+        if ($ch -eq [char]34) { [void]$sb.Append('\"') }
+        elseif ($ch -eq [char]92) { [void]$sb.Append('\\') }
+        elseif ($c -lt 32) { [void]$sb.Append(('\u{0:x4}' -f $c)) }
+        else { [void]$sb.Append($ch) }
+    }
+    [void]$sb.Append('"')
+    return $sb.ToString()
+}
+
+# Compact JSON: dictionaries keep their order, strings and ints only.
+function Ld-Enc($v) {
+    if ($v -is [string]) { return (Ld-Str $v) }
+    if ($v -is [System.Collections.IDictionary]) {
+        $parts = New-Object System.Collections.Generic.List[string]
+        foreach ($k in $v.Keys) { $parts.Add((Ld-Str ([string]$k)) + ':' + (Ld-Enc $v[$k])) }
+        return '{' + ($parts -join ',') + '}'
+    }
+    if ($v -is [int]) { return $v.ToString() }
+    $items = New-Object System.Collections.Generic.List[string]
+    foreach ($x in $v) { $items.Add((Ld-Enc $x)) }
+    return '[' + ($items -join ',') + ']'
+}
+
+function Ld-Json($o) { return (Ld-Enc $o).Replace('</', '<\/') }
+
+function Seo-Block([string]$url, $graph) {
+    $out = $seoBegin + "`n" + '<link rel="canonical" href="' + (Esc $url) + '">'
+    if (@($graph).Count -gt 0) {
+        $ld = [ordered]@{ '@context' = 'https://schema.org'; '@graph' = @($graph) }
+        $out += "`n" + '<script type="application/ld+json">' + (Ld-Json $ld) + '</script>'
+    }
+    return $out + "`n" + $seoEnd
+}
+
+function Breadcrumb-Ld($crumbs) {
+    $els = New-Object System.Collections.Generic.List[object]
+    $pos = 1
+    foreach ($c in $crumbs) {
+        $els.Add([ordered]@{ '@type' = 'ListItem'; position = $pos; name = [string]$c.name; item = [string]$c.url })
+        $pos++
+    }
+    return [ordered]@{ '@type' = 'BreadcrumbList'; itemListElement = $els.ToArray() }
+}
+
+function Meta-Content([string]$raw, [string]$attr, [string]$name) {
+    $m = [regex]::Match($raw, ('<meta\s+' + $attr + '="' + [regex]::Escape($name) + '"\s+content="([^"]*)"'))
+    if ($m.Success) { return (Html-Text $m.Groups[1].Value) }
+    return ''
+}
+
 # ---------------------------------------------------------------------------------------
 
 $site = Read-Json (Join-Path $srcDir 'site.json')
-foreach ($field in 'baseUrl', 'siteName', 'ancestors') {
+foreach ($field in 'baseUrl', 'siteName', 'ancestors', 'llmsIntro', 'llmsMoreLabel', 'sitemapLabel') {
     if ($null -eq $site.PSObject.Properties[$field]) { throw "src/site.json is missing '$field'" }
 }
 $baseUrl = [string]$site.baseUrl
@@ -99,6 +169,9 @@ $written = 0
 $unchanged = 0
 $pages = 0
 $deckLessons = New-Object System.Collections.Generic.List[object]   # lesson bodies kept for the flashcard deck
+$generated = New-Object 'System.Collections.Generic.HashSet[string]'   # generated lecture pages (the SEO pass skips them)
+$courseInfo = @{}                                                       # course folder -> course name
+$lectureUrls = New-Object System.Collections.Generic.List[string]
 
 foreach ($cf in $courseFiles) {
     $rel = $cf.DirectoryName.Substring($srcDir.Length).Trim('\', '/').Replace('\', '/')   # <specialty>/<course>
@@ -126,6 +199,9 @@ foreach ($cf in $courseFiles) {
 
     # Lessons: ordered by number, and they must match the lectureN.html files exactly.
     $lessons = @($course.lessons | Sort-Object { [int]$_.n })
+    $courseInfo[$rel] = [string]$course.name
+    $courseUrl = $baseUrl + (Canon-Rel "$rel/index.html")
+    $orgLd = [ordered]@{ '@type' = 'Organization'; name = [string]$site.siteName; url = $baseUrl }
     $wanted = @($lessons | ForEach-Object { 'lecture' + $_.n + '.html' })
     if (@($wanted | Select-Object -Unique).Count -ne $wanted.Count) { throw "$rel/course.json lists a lesson number twice" }
     $have = @(Get-ChildItem -Path $cf.DirectoryName -Filter 'lecture*.html' | ForEach-Object { $_.Name })
@@ -174,7 +250,28 @@ foreach ($cf in $courseFiles) {
             throw "$rel/course.json: lesson $($lesson.n) needs a non-empty description (used for search and share previews)"
         }
 
+        $canonUrl = $baseUrl + (Canon-Rel "$rel/$file")
+        $lectureUrls.Add($canonUrl)
+        $crumbs = New-Object System.Collections.Generic.List[object]
+        for ($i = 0; $i -lt $depth; $i++) {
+            $prefix = ''
+            if ($i -gt 0) { $prefix = $segments[0..($i - 1)] -join '/' }
+            $cpath = 'index.html'
+            if ($i -gt 0) { $cpath = $prefix + '/index.html' }
+            $crumbs.Add(@{ name = $ancestorLabel[$prefix]; url = ($baseUrl + (Canon-Rel $cpath)) })
+        }
+        $crumbs.Add(@{ name = [string]$course.name; url = $courseUrl })
+        $crumbs.Add(@{ name = [string]$lesson.title; url = $canonUrl })
+        $article = [ordered]@{
+            '@type' = 'Article'; headline = [string]$lesson.title; description = [string]$lesson.description
+            inLanguage = 'ar'; url = $canonUrl; mainEntityOfPage = $canonUrl
+            isPartOf = [ordered]@{ '@type' = 'Course'; name = [string]$course.name; url = $courseUrl }
+            author = $orgLd; publisher = $orgLd
+        }
+        $seo = Seo-Block $canonUrl @($article, (Breadcrumb-Ld $crumbs))
+
         $page = Render $tpl['lecture'] @{
+            seo         = $seo
             source      = $srcRel
             title       = (Esc ([string]$lesson.title + [string]$course.titleSuffix))
             description = (Esc ([string]$lesson.description))
@@ -190,6 +287,7 @@ foreach ($cf in $courseFiles) {
 
         $outPath = Join-Path $root ("$rel/$file").Replace('/', [System.IO.Path]::DirectorySeparatorChar)
         $pages++
+        [void]$generated.Add("$rel/$file")
         $current = $null
         if (Test-Path -LiteralPath $outPath) { $current = Read-Text $outPath }
         if ($current -ceq $page) { $unchanged++; continue }
@@ -390,6 +488,114 @@ if ($cardsCurrent -cne $cardsJs) {
     else { [System.IO.File]::WriteAllText($cardsPath, $cardsJs, $utf8); $cardsGenerated = $true }
 }
 Write-Host ("flashcards: {0} cards from {1} lessons ({2} KB)" -f $cardTotal, $deckLessons.Count, [int]($utf8.GetByteCount($cardsJs) / 1024))
+
+# ---------------------------------------------------------------------------------------------
+# SEO: canonical + JSON-LD on the hand-written pages, plus sitemap.xml, robots.txt and llms.txt.
+# ---------------------------------------------------------------------------------------------
+$seoSkip = '/.git/', '/.github/', '/.claude/', '/src/', '/tools/', '/node_modules/', '/refs/'
+$orgSite = [ordered]@{ '@type' = 'Organization'; name = [string]$site.siteName; url = $baseUrl }
+$handRels = New-Object System.Collections.Generic.List[string]
+foreach ($f in Get-ChildItem -Path $root -Recurse -File -Force -Filter '*.html') {
+    $rp = $f.FullName.Substring($root.Length).TrimStart([char]92, [char]47).Replace([string][char]92, '/')
+    $skipIt = $false
+    foreach ($d in $seoSkip) { if (('/' + $rp).Contains($d)) { $skipIt = $true } }
+    if ($skipIt -or $generated.Contains($rp)) { continue }
+    $handRels.Add($rp)
+}
+$handSorted = $handRels.ToArray()
+[Array]::Sort($handSorted, [System.StringComparer]::Ordinal)
+$handPages = New-Object System.Collections.Generic.List[object]
+$sitemapSet = New-Object 'System.Collections.Generic.HashSet[string]'
+foreach ($rp in $handSorted) {
+    $fpath = Join-Path $root $rp.Replace('/', [System.IO.Path]::DirectorySeparatorChar)
+    $raw = Read-Text $fpath
+    $url = $baseUrl + (Canon-Rel $rp)
+    $rdir = ''
+    if ($rp.EndsWith('/index.html')) { $rdir = $rp.Substring(0, $rp.Length - '/index.html'.Length) }
+    $tm = [regex]::Match($raw, '<title>(.*?)</title>', 'Singleline')
+    $ptitle = ''; if ($tm.Success) { $ptitle = Html-Text $tm.Groups[1].Value }
+    $desc = Meta-Content $raw 'name' 'description'
+    $graph = @()
+    if ($rp -eq 'index.html') {
+        $graph = @([ordered]@{ '@type' = 'WebSite'; name = [string]$site.siteName; url = $baseUrl; description = $desc; inLanguage = 'ar'; publisher = $orgSite })
+    } elseif ($rdir -ne '' -and $ancestorLabel.ContainsKey($rdir)) {
+        $graph = @(
+            [ordered]@{ '@type' = 'CollectionPage'; name = $ancestorLabel[$rdir]; description = $desc; inLanguage = 'ar'; url = $url
+                        isPartOf = [ordered]@{ '@type' = 'WebSite'; name = [string]$site.siteName; url = $baseUrl } },
+            (Breadcrumb-Ld @(@{ name = $ancestorLabel['']; url = $baseUrl }, @{ name = $ancestorLabel[$rdir]; url = $url }))
+        )
+    } elseif ($courseInfo.ContainsKey($rdir)) {
+        $top = $rdir.Split('/')[0]
+        $graph = @(
+            [ordered]@{ '@type' = 'Course'; name = $courseInfo[$rdir]; description = $desc; inLanguage = 'ar'; url = $url; provider = $orgSite },
+            (Breadcrumb-Ld @(@{ name = $ancestorLabel['']; url = $baseUrl }, @{ name = $ancestorLabel[$top]; url = ($baseUrl + $top + '/') }, @{ name = $courseInfo[$rdir]; url = $url }))
+        )
+    }
+    $block = Seo-Block $url $graph
+    $bi = $raw.IndexOf($seoBegin, [System.StringComparison]::Ordinal)
+    if ($bi -ge 0) {
+        $ei = $raw.IndexOf($seoEnd, $bi, [System.StringComparison]::Ordinal)
+        if ($ei -lt 0) { throw "$rp has an unterminated seo block" }
+        $new = $raw.Substring(0, $bi) + $block + $raw.Substring($ei + $seoEnd.Length)
+    } else {
+        $hi = $raw.IndexOf('</head>', [System.StringComparison]::Ordinal)
+        if ($hi -lt 0) { throw "$rp has no </head>" }
+        $new = $raw.Substring(0, $hi) + $block + "`n" + $raw.Substring($hi)
+    }
+    if ($new -cne $raw) {
+        if ($Check) { $stale.Add($rp) } else { [System.IO.File]::WriteAllText($fpath, $new, $utf8) }
+    }
+    $handPages.Add(@{ rp = $rp; title = $ptitle; desc = $desc })
+    if ($rp -ne 'review/index.html' -and $rp -ne 'search/index.html') { [void]$sitemapSet.Add($url) }
+}
+foreach ($u in $lectureUrls) { [void]$sitemapSet.Add($u) }
+$sitemapUrls = $sitemapSet | ForEach-Object { $_ }
+$sitemapUrls = @($sitemapUrls)
+[Array]::Sort($sitemapUrls, [System.StringComparer]::Ordinal)
+
+$sitemap = '<?xml version="1.0" encoding="UTF-8"?>' + "`n" + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "`n"
+foreach ($u in $sitemapUrls) { $sitemap += '  <url><loc>' + (Esc $u) + '</loc></url>' + "`n" }
+$sitemap += '</urlset>' + "`n"
+
+$aiBots = 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot'
+$robots = '# Generated by build.py / build.ps1 - do not edit. Everything public may be crawled, search engines and AI assistants included.' + "`n" + 'User-agent: *' + "`n" + 'Allow: /' + "`n`n"
+foreach ($b in $aiBots) { $robots += 'User-agent: ' + $b + "`n" + 'Allow: /' + "`n`n" }
+$robots += 'Sitemap: ' + $baseUrl + 'sitemap.xml' + "`n"
+
+$homeDesc = ''
+foreach ($hp in $handPages) { if ($hp.rp -eq 'index.html') { $homeDesc = $hp.desc; break } }
+$llms = '# ' + [string]$site.siteName + "`n`n" + '> ' + $homeDesc + "`n`n" + [string]$site.llmsIntro + "`n`n"
+$byTop = @{}
+foreach ($hp in $handPages) {
+    $rdir = ''
+    if ($hp.rp.EndsWith('/index.html')) { $rdir = $hp.rp.Substring(0, $hp.rp.Length - '/index.html'.Length) }
+    if ($courseInfo.ContainsKey($rdir)) {
+        $top = $rdir.Split('/')[0]
+        if (-not $byTop.ContainsKey($top)) { $byTop[$top] = New-Object System.Collections.Generic.List[object] }
+        $byTop[$top].Add(@{ name = $courseInfo[$rdir]; url = ($baseUrl + (Canon-Rel $hp.rp)); desc = $hp.desc })
+    }
+}
+foreach ($a in $site.ancestors) {
+    $top = [string]$a.path
+    if ($top -ne '' -and $byTop.ContainsKey($top)) {
+        $llms += '## ' + [string]$a.label + "`n`n"
+        foreach ($it in $byTop[$top]) {
+            $line = '- [' + $it.name + '](' + $it.url + ')'
+            if ($it.desc -ne '') { $line += ': ' + $it.desc }
+            $llms += $line + "`n"
+        }
+        $llms += "`n"
+    }
+}
+$llms += '## ' + [string]$site.llmsMoreLabel + "`n`n" + '- [' + [string]$site.sitemapLabel + '](' + $baseUrl + 'sitemap.xml)' + "`n"
+foreach ($pair in @(@('sitemap.xml', $sitemap), @('robots.txt', $robots), @('llms.txt', $llms))) {
+    $fp = Join-Path $root $pair[0]
+    $cur = $null
+    if (Test-Path -LiteralPath $fp) { $cur = Read-Text $fp }
+    if ($cur -cne $pair[1]) {
+        if ($Check) { $stale.Add($pair[0]) } else { [System.IO.File]::WriteAllText($fp, $pair[1], $utf8) }
+    }
+}
 
 # ---------------------------------------------------------------------------------------------
 # Offline support: sw.js (the service worker) lists every file to keep in the browser cache.

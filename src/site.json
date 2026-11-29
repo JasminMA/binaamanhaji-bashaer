@@ -1,6 +1,9 @@
 {
   "baseUrl": "https://mudarasat.ilm-hub.workers.dev/",
   "siteName": "مُدارسات",
+  "llmsIntro": "موقع عربي ثابت لتلخيص دروس العلوم الشرعية والعربية، بلا حسابات ولا إعلانات. كل مادة سلسلة محاضرات، ولكل محاضرة ملخص وشجرة ذهنية وأسئلة مراجعة.",
+  "llmsMoreLabel": "للمزيد",
+  "sitemapLabel": "خريطة الموقع",
   "ancestors": [
     { "path": "",                "label": "مُدارسات" },
     { "path": "quran-sciences",  "label": "علوم القرآن" },
