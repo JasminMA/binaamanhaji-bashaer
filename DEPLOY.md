@@ -142,14 +142,6 @@ redirected response was served for a navigation; fixed, and the worker now rebui
 
 ---
 
-## Optional: a custom domain
-
-1. Buy a domain (any registrar, or Cloudflare Registrar).
-2. **Workers & Pages → your project → Settings → Domains & Routes → Add → Custom domain**, and follow the DNS steps. HTTPS is automatic.
-3. Set `baseUrl` in `src/site.json` to the new domain, rebuild (`python3 build.py`), commit and push.
-
----
-
 ## Troubleshooting
 
 | Problem | Fix |
